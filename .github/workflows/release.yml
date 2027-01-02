@@ -70,7 +70,11 @@ jobs:
           $code = $LASTEXITCODE
           Write-Host "cargo test exit code: $code"
           if ($code -ne 0 -and (Test-Path test-output.txt)) {
-            $tail = (Get-Content test-output.txt -Tail 120) -join "`n"
+            $lines = Get-Content test-output.txt
+            $start = ($lines | Select-String -Pattern '^failures:$' | Select-Object -First 1).LineNumber
+            if ($start) { $tailLines = $lines[($start - 1)..($lines.Count - 1)] } else { $tailLines = $lines | Select-Object -Last 80 }
+            $tail = ($tailLines -join "`n")
+            if ($tail.Length -gt 3600) { $tail = $tail.Substring($tail.Length - 3600) }
             $escaped = $tail -replace '%','%25' -replace "`r",'%0D' -replace "`n",'%0A'
             Write-Host "::error title=Cargo test output::$escaped"
           }

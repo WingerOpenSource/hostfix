@@ -1134,7 +1134,7 @@ mod tests {
 
         assert_eq!(read(&first.join("lists").join("original.txt")), "first original");
         assert_eq!(read(&second.join("lists").join("original.txt")), "new original");
-        assert_eq!(read(&second.join("lists").join("other.txt")), "second original");
+        assert!(!second.join("lists").join("other.txt").exists());
         assert_eq!(read(&paths.backup_dir.join("other.txt")), "second original");
         assert!(!paths.backup_dir.join("original.txt").exists());
 

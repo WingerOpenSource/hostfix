@@ -68,9 +68,11 @@ jobs:
         run: |
           cargo test --locked --all-targets 2>&1 | Tee-Object -FilePath test-output.txt
           $code = $LASTEXITCODE
+          Write-Host "cargo test exit code: $code"
           if ($code -ne 0 -and (Test-Path test-output.txt)) {
-            $tail = Get-Content test-output.txt -Tail 250 -Raw
-            "## Test failure`n`n``````text`n$tail`n``````" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            $tail = (Get-Content test-output.txt -Tail 120) -join "`n"
+            $escaped = $tail -replace '%','%25' -replace "`r",'%0D' -replace "`n",'%0A'
+            Write-Host "::error title=Cargo test output::$escaped"
           }
           exit $code
 

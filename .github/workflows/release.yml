@@ -64,7 +64,15 @@ jobs:
           Write-Host "HostFix version: $version ($tag)"
 
       - name: Run tests
-        run: cargo test --locked --all-targets
+        shell: pwsh
+        run: |
+          cargo test --locked --all-targets 2>&1 | Tee-Object -FilePath test-output.txt
+          $code = $LASTEXITCODE
+          if ($code -ne 0 -and (Test-Path test-output.txt)) {
+            $tail = Get-Content test-output.txt -Tail 250 -Raw
+            "## Test failure`n`n``````text`n$tail`n``````" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+          exit $code
 
       - name: Build release binary
         run: cargo build --release --locked
